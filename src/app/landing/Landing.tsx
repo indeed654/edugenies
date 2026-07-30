@@ -1,105 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { LandingHero } from "@/app/landing/sections/Hero";
-import { FloatingStats } from "@/app/landing/sections/FloatingStats";
-import { FeaturesGrid } from "@/app/landing/sections/FeaturesGrid";
-import { TrendingMaterials } from "@/app/landing/sections/TrendingMaterials";
-import { SmartSearch } from "@/app/landing/sections/SmartSearch";
-import { DashboardPreview } from "@/app/landing/sections/DashboardPreview";
-import { Testimonials } from "@/app/landing/sections/Testimonials";
-import { FAQ } from "@/app/landing/sections/FAQ";
-import { LandingFooter } from "@/app/landing/sections/Footer";
-import { LoadingSplash } from "@/app/landing/sections/LoadingSplash";
+import { ArrowRight, Brain, Check, ChevronDown, FileUp, Layers3, MessageSquareText, Orbit, Sparkles, Target, WandSparkles } from "lucide-react";
+import { useState } from "react";
+import { AiOrb } from "@/components/product/AiOrb";
+import { Nav, Brand } from "@/components/product/Nav";
 
-export default function Landing() {
-  const reduced = useReducedMotion();
-  const [showSplash, setShowSplash] = useState(true);
+const features = [
+  ["Study intelligence", "A living model of what you know, what is fading, and what deserves your next focused block.", Brain],
+  ["Source-grounded AI", "Every explanation can point back to your notes, so confidence has context.", MessageSquareText],
+  ["Recall, not rereading", "Turn dense material into adaptive flashcards and high-signal questions in one motion.", Layers3],
+];
+const faqs = [["Will it work with my notes?", "Upload PDFs, slides, scans, or your own writing. EduGenie organizes the material before it starts teaching."],["How is this different from an AI chat?", "It has memory of your learning: your source material, weak concepts, revision cadence, and goals all shape the next response."],["Can I start without paying?", "Yes. The Starter workspace includes one course and essential AI study tools with no credit card required."]];
 
-  useEffect(() => {
-    const t = window.setTimeout(() => setShowSplash(false), 1200);
-    return () => window.clearTimeout(t);
-  }, []);
+function Reveal({ children, className = "" }: {children:React.ReactNode; className?:string}) { const reduced = useReducedMotion(); return <motion.div initial={{opacity:0,y:reduced?0:24}} whileInView={{opacity:1,y:0}} viewport={{once:true,margin:"-70px"}} transition={{duration:reduced?0:.65,ease:"easeOut"}} className={className}>{children}</motion.div>; }
 
-  const variants = useMemo(
-    () => ({
-      container: {
-        hidden: { opacity: 0 },
-        show: {
-          opacity: 1,
-          transition: {
-            staggerChildren: 0.12,
-            delayChildren: 0.15,
-          },
-        },
-      },
-      item: {
-        hidden: { opacity: 0, y: 18, filter: "blur(6px)" },
-        show: {
-          opacity: 1,
-          y: 0,
-          filter: "blur(0px)",
-          transition: { duration: reduced ? 0 : 0.55, ease: "easeOut" as const },
-        },
-      },
+function Demo() { const [stage,setStage]=useState(0); const steps=["Upload notes","Generate study kit","Practice recall"]; return <section id="experience" className="mx-auto max-w-6xl px-5 py-24 sm:py-32"><Reveal className="mb-12 max-w-xl"><p className="eyebrow">A calmer way to learn</p><h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Your material, turned into momentum.</h2></Reveal><div className="premium-card overflow-hidden rounded-[28px] p-3 sm:p-5"><div className="grid min-h-[470px] overflow-hidden rounded-[20px] border border-white/7 bg-[#080d1c] lg:grid-cols-[.82fr_1.18fr]"><aside className="border-b border-white/8 p-5 lg:border-b-0 lg:border-r sm:p-7"><p className="text-xs font-semibold tracking-widest text-slate-500">STUDY FLOW</p><div className="mt-7 space-y-2">{steps.map((step,index)=><button key={step} onClick={()=>setStage(index)} className={`flex w-full items-center gap-3 rounded-xl p-3 text-left text-sm transition ${stage===index?"bg-indigo-500/15 text-white":"text-slate-400 hover:bg-white/5"}`}><span className={`grid h-6 w-6 place-items-center rounded-full border text-xs ${stage===index?"border-indigo-300 bg-indigo-400 text-indigo-950":"border-white/10"}`}>{index+1}</span>{step}</button>)}</div><div className="mt-10 rounded-2xl border border-dashed border-indigo-400/30 bg-indigo-500/5 p-4"><FileUp size={19} className="text-indigo-300"/><p className="mt-3 text-sm font-semibold">Neuroscience · Module 4</p><p className="mt-1 text-xs text-slate-400">18 pages · ready to understand</p></div></aside><div className="relative p-5 sm:p-8"><div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-violet-600/15 blur-3xl"/><div className="relative flex items-center justify-between"><div><p className="text-xs font-semibold text-indigo-300">{steps[stage].toUpperCase()}</p><h3 className="mt-2 font-heading text-2xl font-semibold">{stage===0?"Your notes are becoming a map.":stage===1?"A study kit, tailored to you.":"Prove you remember it."}</h3></div><span className="rounded-lg border border-white/10 bg-white/5 p-2"><Sparkles size={17} className="text-violet-300"/></span></div>{stage===0&&<div className="mt-9 space-y-4"><div className="rounded-xl border border-white/10 bg-white/[.035] p-4 text-sm leading-relaxed text-slate-300">The hippocampus does not store memories in isolation. It binds experience through context, emotion, and repetition.</div><div className="ml-6 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-4 text-sm text-indigo-100">AI found 6 core ideas, 3 relationships, and 2 likely exam topics.</div></div>}{stage===1&&<div className="mt-8 grid gap-3 sm:grid-cols-2">{[["01","Precision summary","A clear, 4-minute read"],["02","14 flashcards","Calibrated for recall"],["03","Concept graph","See what connects"],["04","Mini assessment","Test the weak links"]].map(x=><div key={x[0]} className="rounded-xl border border-white/10 bg-white/[.035] p-4"><span className="text-xs text-indigo-300">{x[0]}</span><p className="mt-4 font-medium">{x[1]}</p><p className="mt-1 text-xs text-slate-400">{x[2]}</p></div>)}</div>}{stage===2&&<div className="mt-8 rounded-2xl border border-white/10 bg-white/[.035] p-6"><p className="text-sm text-slate-400">Why does context strengthen memory formation?</p><p className="mt-6 font-heading text-xl leading-relaxed">Because the brain encodes a memory alongside the cues and associations that make it easier to retrieve.</p><div className="mt-8 flex gap-2"><span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs text-emerald-300">Strong recall</span><span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-400">Next review: 3 days</span></div></div>}</div></div></div></section> }
 
-    }),
-    [reduced]
-  );
-
-  return (
-    <div className="relative min-h-screen overflow-hidden">
-      <LoadingSplash open={showSplash} />
-
-      {/* animated grid background */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="cyber-grid" />
-        <div className="cyber-scan" />
-      </div>
-
-      <motion.div
-        variants={variants}
-        initial="hidden"
-        animate="show"
-        className="relative"
-      >
-        <motion.section variants={variants.item}>
-          <LandingHero />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <FloatingStats />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <FeaturesGrid />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <TrendingMaterials />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <SmartSearch />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <DashboardPreview />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <Testimonials />
-        </motion.section>
-
-        <motion.section variants={variants.item} className="px-4 sm:px-6 lg:px-10">
-          <FAQ />
-        </motion.section>
-
-        <motion.section variants={variants.item}>
-          <LandingFooter />
-        </motion.section>
-      </motion.div>
-    </div>
-  );
-}
+export default function Landing() { const [open,setOpen]=useState<number|null>(0); return <div className="page-shell"><div className="grid-bg pointer-events-none absolute inset-0"/><Nav/><main className="relative"><section className="mx-auto grid min-h-[min(820px,100vh)] max-w-6xl items-center gap-3 px-5 pb-16 pt-32 lg:grid-cols-[1.1fr_.9fr]"><Reveal><p className="eyebrow">Learning, in its flow state</p><h1 className="font-heading mt-5 max-w-3xl text-5xl font-semibold leading-[.98] tracking-[-.065em] sm:text-7xl lg:text-[84px]">The AI workspace that helps knowledge <span className="text-transparent [background:linear-gradient(115deg,#c4b5fd,#818cf8,#67e8f9)] [background-clip:text]">stick.</span></h1><p className="mt-7 max-w-xl text-base leading-7 text-slate-400 sm:text-lg">EduGenie transforms the material you already have into a focused, adaptive learning system—built around your brain, not another busy dashboard.</p><div className="mt-9 flex flex-wrap gap-3"><Link href="/signup" className="button-primary">Build your study space <ArrowRight size={16}/></Link><a href="#experience" className="button-secondary">See it think</a></div><div className="mt-12 flex flex-wrap gap-x-9 gap-y-4"><div><p className="font-heading text-2xl font-semibold">4.9<span className="text-indigo-300">/5</span></p><p className="mt-1 text-xs text-slate-500">Student experience</p></div><div><p className="font-heading text-2xl font-semibold">2.4×</p><p className="mt-1 text-xs text-slate-500">More confident recall</p></div><div><p className="font-heading text-2xl font-semibold">12m</p><p className="mt-1 text-xs text-slate-500">To your first study kit</p></div></div></Reveal><Reveal className="relative mx-auto flex w-full max-w-[460px] items-center justify-center lg:justify-end"><div className="absolute h-72 w-72 rounded-full bg-indigo-500/20 blur-[90px]"/><AiOrb/><div className="glass absolute left-0 top-[18%] rounded-2xl p-3 text-xs shadow-2xl"><p className="text-slate-400">Recall strength</p><p className="mt-1 font-heading text-xl font-semibold">86% <span className="text-emerald-300">↑</span></p></div><div className="glass absolute bottom-[16%] right-0 rounded-2xl px-4 py-3 text-xs"><p className="text-indigo-200">Next best action</p><p className="mt-1 font-medium">Review neural pathways</p></div></Reveal></section><Demo/><section id="features" className="mx-auto max-w-6xl px-5 py-24 sm:py-32"><Reveal className="max-w-2xl"><p className="eyebrow">Designed for deep work</p><h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Less tool switching. More learning that compounds.</h2></Reveal><div className="mt-12 grid gap-4 md:grid-cols-3">{features.map(([title,description,Icon],i)=><Reveal key={title as string}><motion.article whileHover={{y:-7,rotateX:1}} className="premium-card h-full rounded-3xl p-7 [transform-style:preserve-3d]"><span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-400/30 to-violet-400/15 text-indigo-200"><Icon size={21}/></span><p className="mt-12 text-xs font-semibold text-slate-500">0{i+1}</p><h3 className="font-heading mt-3 text-xl font-semibold">{title as string}</h3><p className="mt-3 text-sm leading-6 text-slate-400">{description as string}</p></motion.article></Reveal>)}</div></section><section className="mx-auto max-w-6xl px-5 py-20"><Reveal className="overflow-hidden rounded-[32px] border border-indigo-400/20 bg-[radial-gradient(circle_at_20%_10%,rgba(129,140,248,.26),transparent_40%),linear-gradient(120deg,#121936,#0a1023)] p-8 sm:p-14"><div className="grid gap-10 lg:grid-cols-[1fr_.9fr]"><div><p className="eyebrow">Your learning signal</p><h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-.045em]">A dashboard that tells you what matters next.</h2><p className="mt-5 max-w-lg leading-7 text-slate-400">Make each study session intentional with a calm view of progress, energy, upcoming reviews, and the concepts that deserve another pass.</p><Link href="/dashboard" className="button-secondary mt-8">Explore the dashboard <ArrowRight size={15}/></Link></div><div className="premium-card relative min-h-[260px] overflow-hidden rounded-2xl p-5"><div className="flex justify-between text-xs text-slate-400"><span>This week</span><span className="text-emerald-300">+18% focus</span></div><div className="mt-6 flex h-24 items-end gap-2">{[37,62,49,84,58,93,71].map((h,i)=><div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-indigo-500/35 to-violet-300" style={{height:`${h}%`}}/>)}</div><div className="mt-7 grid grid-cols-2 gap-3"><div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-slate-500">Review queue</p><p className="mt-1 font-heading text-xl">12</p></div><div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-slate-500">Course mastery</p><p className="mt-1 font-heading text-xl">74%</p></div></div></div></div></Reveal></section><section id="pricing" className="mx-auto max-w-6xl px-5 py-24 sm:py-32"><Reveal className="text-center"><p className="eyebrow">Simple by design</p><h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-.045em]">Start with a clear mind.</h2></Reveal><div className="mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2"><Reveal><div className="premium-card rounded-3xl p-7"><p className="font-heading text-xl font-semibold">Starter</p><p className="mt-3 text-4xl font-semibold">Free</p><p className="mt-3 text-sm text-slate-400">A focused place to begin.</p><ul className="mt-7 space-y-3 text-sm text-slate-300">{["1 active course","Core study kit","Adaptive flashcards"].map(x=><li key={x} className="flex gap-2"><Check size={16} className="text-emerald-300"/>{x}</li>)}</ul><Link href="/signup" className="button-secondary mt-8 w-full">Create workspace</Link></div></Reveal><Reveal><div className="relative rounded-3xl border border-indigo-400/40 bg-indigo-500/10 p-7 shadow-[0_20px_70px_rgba(99,102,241,.2)]"><span className="absolute right-6 top-6 rounded-full bg-indigo-300 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-950">Most loved</span><p className="font-heading text-xl font-semibold">Scholar</p><p className="mt-3 text-4xl font-semibold">$12<span className="text-base font-normal text-slate-400"> / month</span></p><p className="mt-3 text-sm text-slate-300">Your complete learning operating system.</p><ul className="mt-7 space-y-3 text-sm text-slate-100">{["Unlimited courses","AI practice modes","Priority knowledge graph"].map(x=><li key={x} className="flex gap-2"><Check size={16} className="text-emerald-300"/>{x}</li>)}</ul><Link href="/signup" className="button-primary mt-8 w-full">Start free trial</Link></div></Reveal></div></section><section className="mx-auto max-w-3xl px-5 pb-28"><Reveal><p className="eyebrow text-center">Questions, answered</p><h2 className="font-heading mt-4 text-center text-4xl font-semibold tracking-[-.045em]">Made to make learning lighter.</h2></Reveal><div className="mt-10 space-y-2">{faqs.map(([q,a],i)=><div key={q} className="glass rounded-2xl"><button onClick={()=>setOpen(open===i?null:i)} aria-expanded={open===i} className="flex w-full items-center justify-between gap-4 p-5 text-left font-medium"><span>{q}</span><ChevronDown className={`text-slate-400 transition-transform ${open===i?"rotate-180":""}`} size={18}/></button>{open===i&&<motion.p initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}} className="px-5 pb-5 text-sm leading-6 text-slate-400">{a}</motion.p>}</div>)}</div></section></main><footer className="relative border-t border-white/8 px-5 py-8"><div className="mx-auto flex max-w-6xl flex-col gap-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between"><Brand/><p>© 2026 EduGenie AI. Made for focused minds.</p><div className="flex gap-5"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></div></div></footer></div>; }
